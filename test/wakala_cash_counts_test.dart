@@ -65,11 +65,21 @@ void main() {
     ));
     await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
+    // "Today at a glance" sits above the cash count, so scroll to it.
+    await tester.scrollUntilVisible(find.text('Current count'), 150,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Current count'), findsOneWidget);
     expect(find.text('Counted: TZS 1,240,000'), findsOneWidget);
-    await tester.ensureVisible(find.text('Count history'));
+    // Centre it so the tap is not swallowed by the bottom navigation bar.
+    await tester.scrollUntilVisible(find.text('Count history'), 150,
+        scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(tester.element(find.text('Count history')),
+        alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Count history'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Count before cash moved'), 150,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Count before cash moved'), findsOneWidget);
     expect(find.text('Expected at count: TZS 1,200,000'), findsOneWidget);
 
