@@ -2,14 +2,16 @@
 import 'commission_reporting.dart';
 import 'connectivity.dart';
 import 'provider_connection.dart';
+import '../core/strings.dart';
 enum Service {
   cashIn('Cash in'), cashOut('Cash out'), send('Send money'),
   electricity('Electricity'), school('School fees'), bill('Bill payment'),
   airtime('Airtime'), refill('Get float'), collection('Accept payment'),
   qr('QR payment'),
   external('External collection');
-  const Service(this.label);
-  final String label;
+  const Service(this.english);
+  final String english;
+  String get label => tr(english);
   bool get business => [collection,qr,external].contains(this);
   bool get checkout => [collection,qr].contains(this);
   bool get supportsUssd=>this!=qr&&this!=external;
@@ -23,6 +25,10 @@ class SampleAccount {
   final String id, provider, label;
   final bool newAgency;
   int balance;
+  /// The agent's own low-float alert level for this account (TZS). Each provider's float moves
+  /// at a different pace, so one fixed threshold for every account is wrong.
+  int lowFloatAt = 100000;
+  bool get lowFloat => connected && balance < lowFloatAt;
   bool connected;
   SampleProviderSnapshot? providerSnapshot;
   int _authorizationGeneration = 0;
@@ -370,6 +376,18 @@ class OperationsPreview {
     }
     e.status=PreviewStatus.completed;
     e.lastChannel=channel!;
+  }
+
+  /// Float and physical cash this outlet will hold once [service] for [amount] completes on
+  /// [a]. Shown before confirming so the agent sees the effect, mirroring [resolve] and
+  /// [recordCash]. Null for business collections, which never move agent float.
+  ({int float, int cash})? balancesAfter(Service service, SampleAccount a, int amount) {
+    if (!wakala || service.business) return null;
+    return switch (service) {
+      Service.cashOut => (float: a.balance + amount, cash: cash - amount),
+      Service.refill => (float: a.balance + amount, cash: cash),
+      _ => (float: a.balance - amount, cash: cash + amount),
+    };
   }
 
   void recordCash(PreviewEntry e) {

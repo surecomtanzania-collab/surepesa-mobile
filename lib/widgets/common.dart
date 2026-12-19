@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/strings.dart';
 
 import '../core/theme.dart';
 import 'glass.dart';
@@ -338,4 +339,37 @@ void showError(BuildContext context, Object error) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(error.toString()), backgroundColor: SpColors.negative));
+}
+
+
+/// The one place the app says it is a test. Every screen carries it, so individual labels can
+/// read as they will in the real product ("Completed", not "Sample completed").
+class TestModeBanner extends StatelessWidget {
+  const TestModeBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<AppLang>(
+      valueListenable: appLang,
+      builder: (context, _, __) => Semantics(
+        container: true,
+        label: tr('Test mode · No real money moves'),
+        child: ExcludeSemantics(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: SpColors.warning.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: SpColors.warning.withValues(alpha: .35)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.science_outlined, size: 16, color: SpColors.warning),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(tr('Test mode · No real money moves'),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: SpColors.ink)),
+              ),
+            ]),
+          ),
+        ),
+      ));
 }

@@ -116,6 +116,9 @@ void main() {
     await tester.scrollUntilVisible(review, 150,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('Record cash count'), findsNothing);
+    // "Today at a glance" pushes the button low; keep it clear of the navigation bar.
+    await tester.ensureVisible(review);
+    await tester.pumpAndSettle();
     await tester.tap(review);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Simulate provider confirmation'));
